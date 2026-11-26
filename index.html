@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Javoblar varaqasi</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#ffffff);
+  --bg2:var(--tg-theme-secondary-bg-color,#f1f3f5);
+  --ink:var(--tg-theme-text-color,#111);
+  --hint:var(--tg-theme-hint-color,#8a8f98);
+  --acc:var(--tg-theme-button-color,#2f7d32);
+  --acc-ink:var(--tg-theme-button-text-color,#fff);
+  --line:color-mix(in srgb,var(--hint) 35%,transparent);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px 16px 10px;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0 0 2px}
+.sub{color:var(--hint);font-size:14px}
+.bar{height:5px;border-radius:3px;background:var(--bg2);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+main{padding:8px 16px 110px}
+.card{background:var(--bg2);border-radius:14px;padding:14px;margin:12px 0}
+.tests{display:grid;gap:10px}
+.test{display:flex;justify-content:space-between;align-items:center;width:100%;padding:14px;border:0;border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.test b{font-size:18px}
+.test span{color:var(--hint);font-size:14px}
+label{display:block;font-size:14px;color:var(--hint);margin:8px 0 4px}
+input{width:100%;font:inherit;font-size:16px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;margin-top:12px;padding:13px;border:0;border-radius:10px;background:var(--acc);color:var(--acc-ink);font-family:inherit;font-weight:600;font-size:16px;line-height:1;cursor:pointer}
+.q{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.q .n{width:34px;flex:none;font-weight:600;font-variant-numeric:tabular-nums;text-align:right;padding-right:4px}
+.q.miss .n{color:#e5484d}
+.o{width:46px;height:46px;flex:none;border-radius:50%;border:2px solid var(--hint);background:transparent;color:var(--ink);font-family:inherit;font-weight:700;font-size:17px;line-height:1;cursor:pointer;transition:transform .08s}
+.o:active{transform:scale(.92)}
+.o.on{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.tools{display:flex;justify-content:space-between;align-items:center;margin:10px 0 0;font-size:14px;color:var(--hint)}
+.link{background:none;border:0;color:var(--acc);font:inherit;cursor:pointer;padding:6px 0}
+.empty{color:var(--hint);text-align:center;padding:10px 0}
+.msg{position:fixed;left:16px;right:16px;bottom:16px;z-index:9;padding:12px 14px;border-radius:12px;background:#222;color:#fff;font-size:15px;display:none}
+#fallback{display:none;position:fixed;left:16px;right:16px;bottom:16px;width:auto}
+@media(min-width:520px){main,header{max-width:520px;margin:0 auto}}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">Javoblar varaqasi</h1>
+  <div class="sub" id="subtitle">Testni tanlang</div>
+  <div class="bar" id="barWrap" hidden><i id="bar"></i></div>
+</header>
+<main id="main"></main>
+<button class="btn" id="fallback">Yuborish</button>
+<div class="msg" id="msg"></div>
+
+<script>
+{
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { tg.ready(); tg.expand(); }
+const LET = ["A","B","C","D"];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// Bot URL'ga faol testlarni qo'shadi: ?t=101:56,102:30
+const params = new URLSearchParams(location.search);
+const tests = (params.get("t") || "").split(",").filter(Boolean).map(x => {
+  const [code, n] = x.split(":"); return { code, n: parseInt(n, 10) };
+}).filter(t => t.code && t.n > 0 && t.n <= 200);
+
+let cur = null, ans = [];
+
+function toast(t){ const m=$("msg"); m.textContent=t; m.style.display="block"; clearTimeout(toast.t); toast.t=setTimeout(()=>m.style.display="none",2600); }
+function store(){ try{ localStorage.setItem("ans_"+cur.code, ans.join("")); }catch(e){} }
+function load(code,n){ try{ const s=localStorage.getItem("ans_"+code)||""; if(s.length===n) return s.split(""); }catch(e){} return Array(n).fill("-"); }
+
+function home(){
+  cur = null;
+  $("title").textContent = "Javoblar varaqasi";
+  $("subtitle").textContent = "Testni tanlang";
+  $("barWrap").hidden = true;
+  if (tg) { tg.MainButton.hide(); tg.BackButton.hide(); }
+  $("fallback").style.display = "none";
+  const list = tests.length
+    ? `<div class="tests">${tests.map((t,i)=>`<button class="test" data-i="${i}"><b>${esc(t.code)}-test</b><span>${t.n} ta savol</span></button>`).join("")}</div>`
+    : `<div class="empty">Hozir ochiq test yo'q.</div>`;
+  $("main").innerHTML = `
+    <div class="card">${list}</div>
+    <div class="card">
+      <b>Ro'yxatda yo'qmi?</b>
+      <div class="row2">
+        <div><label for="code">Test kodi</label><input id="code" inputmode="numeric" placeholder="101"></div>
+        <div><label for="cnt">Savollar soni</label><input id="cnt" inputmode="numeric" placeholder="30"></div>
+      </div>
+      <button class="btn" id="open">Ochish</button>
+    </div>`;
+  document.querySelectorAll(".test").forEach(b => b.onclick = () => open(tests[+b.dataset.i]));
+  $("open").onclick = () => {
+    const code = $("code").value.trim(), n = parseInt($("cnt").value, 10);
+    if (!/^\w{1,12}$/.test(code)) return toast("Test kodini yozing");
+    if (!(n > 0 && n <= 200)) return toast("Savollar sonini yozing (1–200)");
+    open({ code, n });
+  };
+}
+
+function open(t){
+  cur = t; ans = load(t.code, t.n);
+  $("title").textContent = t.code + "-test";
+  $("barWrap").hidden = false;
+  const rows = [];
+  for (let i = 0; i < t.n; i++) {
+    rows.push(`<div class="q" id="q${i}"><span class="n">${i+1}.</span>${LET.map(L=>`<button class="o" data-i="${i}" data-l="${L.toLowerCase()}" aria-label="${i+1}-savol ${L}">${L}</button>`).join("")}</div>`);
+  }
+  $("main").innerHTML = `
+    <div class="tools"><span>Doirachani bosib belgilang</span><button class="link" id="clear">Tozalash</button></div>
+    ${rows.join("")}`;
+  $("main").onclick = e => {
+    const b = e.target.closest(".o"); if (!b) return;
+    const i = +b.dataset.i, l = b.dataset.l;
+    ans[i] = ans[i] === l ? "-" : l;
+    paintRow(i); progress(); store();
+    if (tg && tg.HapticFeedback) tg.HapticFeedback.selectionChanged();
+  };
+  $("clear").onclick = () => { ans = Array(cur.n).fill("-"); for(let i=0;i<cur.n;i++) paintRow(i); progress(); store(); };
+  for (let i = 0; i < t.n; i++) paintRow(i);
+  progress();
+  if (tg) {
+    tg.BackButton.show();
+    tg.MainButton.setText("Yuborish");
+    tg.MainButton.show();
+  } else {
+    $("fallback").style.display = "block";
+  }
+  window.scrollTo(0, 0);
+}
+
+function paintRow(i){
+  document.querySelectorAll(`#q${i} .o`).forEach(b => b.classList.toggle("on", b.dataset.l === ans[i]));
+  $("q"+i).classList.remove("miss");
+}
+
+function progress(){
+  const done = ans.filter(a => a !== "-").length;
+  $("subtitle").textContent = `${done} / ${cur.n} belgilandi`;
+  $("bar").style.width = (done * 100 / cur.n) + "%";
+}
+
+function submit(){
+  if (!cur) return;
+  const missing = ans.map((a,i)=>a==="-"?i:-1).filter(i=>i>=0);
+  const send = () => {
+    const data = cur.code + "*" + ans.join("");
+    if (tg && tg.sendData) { tg.sendData(data); }
+    else toast("Bu sahifani Telegram bot tugmasi orqali oching");
+  };
+  if (missing.length) {
+    missing.forEach(i => $("q"+i).classList.add("miss"));
+    const text = `${missing.length} ta savol belgilanmagan (${missing.slice(0,8).map(i=>i+1).join(", ")}${missing.length>8?"…":""}). Shunday yuboraymi? Ular xato hisoblanadi.`;
+    if (tg && tg.showConfirm) tg.showConfirm(text, ok => { if (ok) send(); });
+    else { $("q"+missing[0]).scrollIntoView({block:"center"}); toast(text); }
+    return;
+  }
+  if (tg && tg.showConfirm) tg.showConfirm(`${cur.code}-test javoblarini yuboraymi? Keyin o'zgartirib bo'lmaydi.`, ok => { if (ok) send(); });
+  else send();
+}
+
+if (tg) {
+  tg.MainButton.onClick(submit);
+  tg.BackButton.onClick(home);
+}
+$("fallback").onclick = submit;
+
+if (tests.length === 1) open(tests[0]); else home();
+}
+</script>
+</body>
+</html>
