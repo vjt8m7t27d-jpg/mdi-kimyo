@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habit Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#111;--paper:#fff;--grid:#d9d9d9;--soft:#f3f3f3;--mid:#bdbdbd;--good:#2e9e4f;
+  --cell:26px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#e9e9e9;color:var(--ink);font-family:Lexend,system-ui,sans-serif}
+.wrap{overflow-x:auto;padding:16px}
+.sheet{background:var(--paper);display:grid;grid-template-columns:230px auto 330px;gap:0;width:max-content;box-shadow:0 1px 6px rgba(0,0,0,.15)}
+.blk{background:var(--ink);color:#fff;font-weight:800;text-transform:uppercase;letter-spacing:.02em}
+/* left column */
+.left{border-right:2px solid var(--ink);display:flex;flex-direction:column}
+.title{padding:18px 12px 10px;text-align:center}
+.title h1{margin:0;font-size:22px;font-weight:800}
+.title .m{font-size:15px;margin-top:6px;text-transform:none}
+.settings{padding:10px 12px;text-align:center;font-size:15px;border-top:2px solid #fff}
+.kv{display:grid;grid-template-columns:70px 1fr;border-bottom:1px solid var(--grid)}
+.kv span{padding:6px 10px;font-size:13px}
+.kv span:first-child{background:var(--ink);color:#fff;font-weight:600}
+.kv input,.kv select{border:0;font:inherit;font-size:14px;text-align:center;width:100%;background:var(--soft)}
+.habhead{padding:14px 12px;text-align:center;font-size:16px;text-transform:none;margin-top:8px}
+.hab{height:var(--cell);display:flex;align-items:center;background:var(--ink);border-bottom:1px solid #333}
+.hab input{flex:1;min-width:0;border:0;background:transparent;color:#fff;font:inherit;font-size:13px;padding:0 10px;text-align:center}
+.hab input:focus{outline:2px solid #4a8cff;outline-offset:-2px}
+.hab button{border:0;background:transparent;color:#888;cursor:pointer;font-size:14px;padding:0 8px}
+.hab button:hover{color:#fff}
+.addhab{margin:6px 12px;height:26px;border:1px dashed var(--mid);background:#fff;font:inherit;font-size:12px;padding:5px;cursor:pointer}
+.side-lbl{height:var(--cell);display:flex;align-items:center;justify-content:center;font-size:13px;background:var(--ink);color:#fff;border-bottom:1px solid #333}
+/* center */
+.center{display:flex;flex-direction:column}
+.charts{border-bottom:2px solid var(--ink)}
+.chart h3,.panel h3{margin:0;padding:6px;text-align:center;font-size:14px}
+.chart svg{display:block}
+table.grid{border-collapse:collapse}
+.grid td,.grid th{width:var(--cell);min-width:var(--cell);height:var(--cell);padding:0;text-align:center;font-size:11px;border:1px solid var(--grid)}
+.grid th.wk{background:var(--ink);color:#fff;font-weight:600;font-size:12px;border-color:#555}
+.grid th.dw{font-weight:600}
+.grid th.dn{font-weight:400;background:var(--soft)}
+.grid th.today{background:var(--ink);color:#fff}
+.cb{appearance:none;-webkit-appearance:none;width:17px;height:17px;border:2px solid var(--ink);border-radius:2px;margin:0;cursor:pointer;display:block;margin:auto;position:relative;background:#fff}
+.cb:checked{background:var(--ink)}
+.cb:checked::after{content:"";position:absolute;left:4px;top:0;width:4px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.grid select{appearance:none;-webkit-appearance:none;border:0;background:transparent;font:inherit;font-size:11px;width:100%;height:100%;text-align:center;text-align-last:center;cursor:pointer}
+.grid tr.extra td{background:var(--soft)}
+.wellness h3{border-top:2px solid var(--ink)}
+.legend{display:flex;gap:18px;justify-content:center;font-size:12px;padding:4px 0 10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+/* right */
+.right{border-left:2px solid var(--ink);display:flex;flex-direction:column}
+.panel h3.big{font-size:20px;padding:12px}
+table.an{border-collapse:collapse;width:100%}
+.an th{font-size:12px;font-weight:600;background:var(--soft);border:1px solid var(--grid);height:var(--cell)}
+.an td{height:var(--cell);border:1px solid var(--grid);text-align:center;font-size:12px;padding:0}
+.an td.bar{width:140px;padding:3px 4px}
+.an td.bar div{height:100%;background:var(--ink)}
+.an td.pct{width:46px;font-weight:600}
+.top{margin-top:auto;background:var(--soft)}
+.top ol{margin:0;padding:10px 14px 14px 36px;font-size:14px;line-height:1.75}
+.top li::marker{font-weight:600}
+.stats{display:grid;grid-template-columns:1fr 1fr;border-top:2px solid var(--ink)}
+.stats div{padding:10px;text-align:center;border-right:1px solid var(--grid)}
+.stats b{display:block;font-size:22px}
+.stats span{font-size:11px;color:#555}
+/* tabs */
+.tabs{display:flex;gap:2px;padding:6px 16px 20px;overflow-x:auto}
+.tabs button{border:0;background:#d4d4d4;font:inherit;font-size:13px;padding:7px 14px;border-radius:6px 6px 0 0;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:#fff;color:#1a73e8;font-weight:600;box-shadow:inset 0 -3px 0 #1a73e8}
+.hint{font-size:12px;color:#555;padding:0 16px 24px}
+@media (max-width:700px){.wrap{padding:8px}.tabs{padding:6px 8px 16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sheet" id="sheet">
+    <aside class="left">
+      <div class="blk title"><h1>Habit Tracker</h1><div class="m" id="mTitle">- March -</div></div>
+      <div class="blk settings">Calendar Settings</div>
+      <div class="kv"><span>Year</span><input id="year" type="number" min="2000" max="2100"></div>
+      <div class="kv"><span>Month</span><select id="month"></select></div>
+      <div class="blk habhead" id="habHead">My Habits</div>
+      <div id="habList"></div>
+      <button class="addhab" id="addHab">+ Add habit</button>
+      <div id="sideExtra"><div class="side-lbl">Mood</div><div class="side-lbl">Hours of Sleep</div></div>
+    </aside>
+
+    <section class="center">
+      <div class="charts">
+        <div class="chart"><h3 class="blk">Daily Progress</h3><svg id="dailyChart"></svg></div>
+      </div>
+      <table class="grid" id="grid"></table>
+      <div class="wellness"><h3 class="blk" style="margin:0;padding:6px;text-align:center;font-size:14px">Overall Wellness</h3>
+        <svg id="wellChart"></svg>
+        <div class="legend"><span><i style="background:var(--good)"></i>Mood</span><span><i style="background:var(--ink);border-radius:0;height:3px;vertical-align:3px"></i>Hours of Sleep</span></div>
+      </div>
+    </section>
+
+    <aside class="right panel">
+      <div class="chart"><h3 class="blk">Weekly Progress</h3><svg id="weeklyChart"></svg></div>
+      <h3 class="blk big">Analysis</h3>
+      <div id="anWrap"><table class="an" id="an"></table></div>
+      <div class="stats">
+        <div><b id="sTotal">0%</b><span>Month progress</span></div>
+        <div><b id="sStreak">0</b><span>Best streak (days)</span></div>
+      </div>
+      <div class="top"><h3 class="blk">Top 10 Habits</h3><ol id="top"></ol></div>
+    </aside>
+  </div>
+</div>
+<nav class="tabs" id="tabs"></nav>
+<p class="hint">Click a box to mark a habit done. Edit habit names directly. Data is saved in this browser.</p>
+
+<script>
+const MONTHS=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const DOW=["Su","Mo","Tu","We","Th","Fr","Sa"];
+const DEFAULT_HABITS=["Wake up at 05:00 ⏰","Gym 💪","Reading / Learning 📖","Day Planning 📅","No Junk Food 🍔","Project Work 🎯","No Alcohol 🍾","Social Media Detox 🌿","Goal Journaling 📒","Cold Shower 🚿","Learn a skill 🧠","Meditate 🧘","Stretching 🤸"];
+const KEY="habit-tracker-v1";
+const CELL=26;
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}}
+const now=new Date();
+let db=load();
+db.habits=db.habits||DEFAULT_HABITS.slice();
+db.months=db.months||{};
+db.year=db.year||now.getFullYear();
+db.month=db.month??now.getMonth();
+
+const $=id=>document.getElementById(id);
+const days=()=>new Date(db.year,db.month+1,0).getDate();
+const mkey=()=>db.year+"-"+(db.month+1);
+function md(){
+  const k=mkey();
+  if(!db.months[k])db.months[k]={checks:{},mood:{},sleep:{}};
+  return db.months[k];
+}
+const isOn=(h,d)=>!!md().checks[h+"_"+d];
+
+function svg(el,w,h){el.setAttribute("width",w);el.setAttribute("height",h);el.innerHTML="";return el}
+function add(el,tag,attrs,text){const n=document.createElementNS("http://www.w3.org/2000/svg",tag);for(const a in attrs)n.setAttribute(a,attrs[a]);if(text!=null)n.textContent=text;el.appendChild(n);return n}
+
+function renderSettings(){
+  $("year").value=db.year;
+  $("month").innerHTML=MONTHS.map((m,i)=>`<option value="${i}"${i==db.month?" selected":""}>${m}</option>`).join("");
+  $("mTitle").textContent="- "+MONTHS[db.month]+" -";
+  $("tabs").innerHTML=MONTHS.map((m,i)=>`<button data-m="${i}" class="${i==db.month?"on":""}">${m}</button>`).join("");
+}
+
+function renderHabits(){
+  $("habList").innerHTML="";
+  db.habits.forEach((h,i)=>{
+    const row=document.createElement("div");row.className="hab";
+    const inp=document.createElement("input");inp.value=h;
+    inp.oninput=()=>{db.habits[i]=inp.value;save();renderStats()};
+    const del=document.createElement("button");del.textContent="✕";del.title="Remove";
+    del.onclick=()=>{if(!confirm("Remove “"+db.habits[i]+"”?"))return;removeHabit(i)};
+    row.append(inp,del);$("habList").appendChild(row);
+  });
+}
+
+function removeHabit(i){
+  db.habits.splice(i,1);
+  for(const k in db.months){
+    const c=db.months[k].checks,n={};
+    for(const key in c){const [h,d]=key.split("_").map(Number);if(h<i)n[h+"_"+d]=1;else if(h>i)n[(h-1)+"_"+d]=1}
+    db.months[k].checks=n;
+  }
+  save();renderAll();
+}
+
+function renderGrid(){
+  const n=days(),t=$("grid");
+  const isCur=db.year==now.getFullYear()&&db.month==now.getMonth();
+  let r1="<tr>",r2="<tr>",r3="<tr>";
+  for(let w=0;w*7<n;w++){const span=Math.min(7,n-w*7);r1+=`<th class="wk" colspan="${span}">Week ${w+1}</th>`}
+  for(let d=1;d<=n;d++){
+    const dw=new Date(db.year,db.month,d).getDay();
+    const td=isCur&&d==now.getDate()?" today":"";
+    r2+=`<th class="dw${td}">${DOW[dw]}</th>`;r3+=`<th class="dn${td}">${d}</th>`;
+  }
+  let body="";
+  db.habits.forEach((_,h)=>{
+    body+="<tr>";
+    for(let d=1;d<=n;d++)body+=`<td><input type="checkbox" class="cb" data-h="${h}" data-d="${d}"${isOn(h,d)?" checked":""}></td>`;
+    body+="</tr>";
+  });
+  // spacer to align with "Add habit" button on the left
+  body+=`<tr style="height:38px"><td colspan="${n}" style="border:0"></td></tr>`;
+  const m=md();
+  let mood="<tr class='extra'>",sl="<tr class='extra'>";
+  for(let d=1;d<=n;d++){
+    mood+=`<td><select data-k="mood" data-d="${d}">${opts(0,10,m.mood[d])}</select></td>`;
+    sl+=`<td><select data-k="sleep" data-d="${d}">${opts(0,12,m.sleep[d])}</select></td>`;
+  }
+  t.innerHTML=r1+"</tr>"+r2+"</tr>"+r3+"</tr>"+body+mood+"</tr>"+sl+"</tr>";
+}
+function opts(a,b,v){let s=`<option value="">-</option>`;for(let i=a;i<=b;i++)s+=`<option${v==i?" selected":""}>${i}</option>`;return s}
+
+function step(){const r=$("grid").rows[2];return r&&r.cells[0]?r.cells[0].getBoundingClientRect().width:CELL}
+function dayPct(d){const H=db.habits.length;if(!H)return 0;let c=0;for(let h=0;h<H;h++)if(isOn(h,d))c++;return c/H}
+
+function renderDaily(){
+  const n=days(),S=step(),W=$("grid").offsetWidth,H=170,top=10,bot=30,ch=H-top-bot;
+  const s=svg($("dailyChart"),W,H);
+  [0,.25,.5,.75,1].forEach(p=>{const y=top+ch*(1-p);add(s,"line",{x1:0,x2:W,y1:y,y2:y,stroke:"#e3e3e3"})});
+  for(let d=1;d<=n;d++){
+    const p=dayPct(d),x=(d-1)*S+4,bh=ch*p;
+    add(s,"rect",{x,y:top+ch-bh,width:S-8,height:bh,fill:"#111"});
+    const dw=DOW[new Date(db.year,db.month,d).getDay()];
+    add(s,"text",{x:x+(S-8)/2,y:H-10,"font-size":10,"text-anchor":"middle",fill:"#333",transform:`rotate(-45 ${x+(S-8)/2} ${H-10})`},dw);
+  }
+}
+
+function renderWeekly(){
+  const n=days(),weeks=Math.ceil(n/7),W=330,H=170,left=38,top=12,bot=26,ch=H-top-bot,bw=(W-left-8)/weeks;
+  const s=svg($("weeklyChart"),W,H);
+  [0,.25,.5,.75,1].forEach(p=>{const y=top+ch*(1-p);add(s,"line",{x1:left,x2:W,y1:y,y2:y,stroke:"#e3e3e3"});add(s,"text",{x:left-4,y:y+3,"font-size":9,"text-anchor":"end",fill:"#333"},Math.round(p*100)+"%")});
+  for(let w=0;w<weeks;w++){
+    let sum=0,c=0;for(let d=w*7+1;d<=Math.min(n,w*7+7);d++){sum+=dayPct(d);c++}
+    const p=c?sum/c:0,x=left+w*bw+bw*.18,bh=ch*p;
+    add(s,"rect",{x,y:top+ch-bh,width:bw*.64,height:bh,fill:"#111"});
+    add(s,"text",{x:x+bw*.32,y:H-8,"font-size":10,"text-anchor":"middle",fill:"#333"},"week "+(w+1));
+  }
+}
+
+function renderWellness(){
+  const n=days(),S=step(),W=$("grid").offsetWidth,H=180,top=12,bot=14,ch=H-top-bot,m=md();
+  const s=svg($("wellChart"),W,H);
+  [0,.25,.5,.75,1].forEach(p=>{const y=top+ch*(1-p);add(s,"line",{x1:0,x2:W,y1:y,y2:y,stroke:"#e3e3e3"})});
+  const line=(obj,max,color,dots)=>{
+    let pts=[];
+    for(let d=1;d<=n;d++){const v=obj[d];if(v===undefined||v==="")continue;pts.push([(d-1)*S+S/2,top+ch*(1-v/max)])}
+    if(pts.length>1)add(s,"polyline",{points:pts.map(p=>p.join(",")).join(" "),fill:"none",stroke:color,"stroke-width":2.5,"stroke-linejoin":"round"});
+    if(dots)pts.forEach(p=>add(s,"circle",{cx:p[0],cy:p[1],r:3.5,fill:color}));
+  };
+  line(m.sleep,12,"#111",false);
+  line(m.mood,10,"#2e9e4f",true);
+}
+
+function habitStats(h){
+  const n=days();let a=0,best=0,run=0;
+  for(let d=1;d<=n;d++){if(isOn(h,d)){a++;run++;best=Math.max(best,run)}else run=0}
+  return {goal:n,actual:a,left:n-a,pct:n?a/n:0,best};
+}
+
+function renderStats(){
+  const rows=db.habits.map((_,h)=>habitStats(h));
+  $("an").innerHTML="<tr><th>Goal</th><th>Actual</th><th>Left</th><th colspan='2'>Progress</th></tr>"+
+    rows.map(r=>`<tr><td>${r.goal}</td><td>${r.actual}</td><td>${r.left}</td><td class="bar"><div style="width:${Math.round(r.pct*100)}%"></div></td><td class="pct">${Math.round(r.pct*100)}%</td></tr>`).join("")+
+    `<tr style="height:38px"><td colspan="5" style="border:0"></td></tr>`;
+  const tot=rows.reduce((a,r)=>a+r.actual,0),goal=rows.reduce((a,r)=>a+r.goal,0);
+  $("sTotal").textContent=(goal?Math.round(tot/goal*100):0)+"%";
+  $("sStreak").textContent=rows.reduce((a,r)=>Math.max(a,r.best),0);
+  const order=db.habits.map((name,h)=>({name,a:rows[h].actual})).filter(x=>x.a>0).sort((x,y)=>y.a-x.a).slice(0,10);
+  const ol=$("top");ol.innerHTML="";
+  order.forEach(o=>{const li=document.createElement("li");li.textContent=o.name;ol.appendChild(li)});
+  if(!order.length)ol.innerHTML="<li style='list-style:none;margin-left:-22px;color:#666'>Mark some habits to see your top 10</li>";
+}
+
+function renderCharts(){renderDaily();renderWeekly();renderWellness();renderStats()}
+function renderAll(){renderSettings();renderHabits();renderGrid();renderCharts();align()}
+
+// keep the left habit names and the right analysis rows level with the checkbox rows
+function align(){
+  const g=$("grid"),H=db.habits.length;if(!g.rows.length)return;
+  const rowH=g.rows[3]?g.rows[3].getBoundingClientRect().height:CELL;
+  document.querySelectorAll(".hab,.side-lbl").forEach(el=>el.style.height=rowH+"px");
+  document.querySelectorAll("#an tr").forEach((tr,i)=>{if(i<=H)tr.style.height=rowH+"px"});
+  const fit=(el,target)=>{el.style.marginTop="0px";const d=target-el.getBoundingClientRect().top;el.style.marginTop=Math.max(0,d)+"px"};
+  fit($("habList"),g.rows[3]?g.rows[3].getBoundingClientRect().top:g.getBoundingClientRect().bottom);
+  fit($("sideExtra"),g.rows[g.rows.length-2].getBoundingClientRect().top);
+  fit($("anWrap"),g.rows[2].getBoundingClientRect().top);
+}
+addEventListener("resize",align);
+if(document.fonts)document.fonts.ready.then(align);
+
+$("grid").addEventListener("change",e=>{
+  const t=e.target,m=md();
+  if(t.classList.contains("cb")){const k=t.dataset.h+"_"+t.dataset.d;if(t.checked)m.checks[k]=1;else delete m.checks[k]}
+  else if(t.tagName=="SELECT"){const o=m[t.dataset.k];if(t.value==="")delete o[t.dataset.d];else o[t.dataset.d]=+t.value}
+  save();renderCharts();
+});
+$("year").onchange=e=>{const y=+e.target.value;if(y>=2000&&y<=2100){db.year=y;save();renderAll()}};
+$("month").onchange=e=>{db.month=+e.target.value;save();renderAll()};
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;db.month=+b.dataset.m;save();renderAll()};
+$("addHab").onclick=()=>{const name=prompt("New habit name:");if(name&&name.trim()){db.habits.push(name.trim());save();renderAll()}};
+
+renderAll();
+</script>
+</body>
+</html>
