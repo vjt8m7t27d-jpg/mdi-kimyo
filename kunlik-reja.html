@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kunlik reja</title>
+<meta name="claude:search" content="Telefon va kompyuter uchun shaxsiy kunlik reja: maqsadlar va ularning qadamlari, har bir ish uchun bajarildi yoki bajarilmadi belgisi, qilgan ishlar jurnali, odatlar, kayfiyat, uyqu va suv. Ikigai bo'limida to'rt doira diagrammasi va kitobning 10 qoidasi bor. Oq-qora planner ko'rinishida, progress halqasi, haftalik chiziq va 30 kunlik hisobot bilan. Daily planner, goal tracker, done list, habit tracker.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, calm and focused
+   IDEA a black-and-white paper planner and logbook: every task gets a tick or a cross, like the Google Sheet tracker
+   PICTURE the day ring + week strip on top; goal progress bars; Ikigai four-circle diagram that fills as you write
+   COLOUR white paper, black ink, green for done, red for not done
+   TYPE Lexend for everything, weights carry hierarchy
+   LAYOUT single phone column max 560px, sticky date header, fixed bottom tab bar of five */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#eee);--mut:light-dark(#6b6b6b,#9a9a9a);--line:light-dark(#e2e2e2,#2a2a2a);--soft:light-dark(#f4f4f4,#1a1a1a);--acc:light-dark(#2e9e4f,#4cc274);--no:light-dark(#d93636,#ff6b6b);--inv:light-dark(#fff,#0e0e0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Lexend,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding-top:calc(10px + env(safe-area-inset-top,0px));padding-bottom:8px;border-bottom:1px solid var(--line)}
+header .wrap{padding-bottom:0}
+.hrow{display:flex;align-items:center;gap:10px}
+.hrow h1{font-size:30px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:800;flex:1}
+.hrow small{display:block;font-size:14px;color:var(--mut);font-weight:400;letter-spacing:0;margin-top:4px}
+.nav{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:18px;flex:none}
+.ring{width:64px;height:64px;position:relative;flex:none}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:10px}
+.wd{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:4px 0 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;font-size:13px;overflow:hidden;height:62px}
+.wd i{font-style:normal;color:var(--mut)}
+.wd .bar{margin-top:auto;width:100%;background:var(--acc)}
+.wd.on{border:2px solid var(--ink)}
+.wd.today b{text-decoration:underline}
+.ttl{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:18px 0 0;line-height:1.1}
+section{margin-top:22px}
+h2{font-size:20px;margin:0 0 8px;letter-spacing:-.01em;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+h2 span{font-size:14px;color:var(--mut);font-weight:400;white-space:nowrap}
+.card{border:1px solid var(--line);border-radius:14px;padding:4px 14px;background:var(--bg)}
+.rule{background:var(--ink);color:var(--inv);border:0;padding:12px 14px}
+.rule p{margin:4px 0 0;font-size:15px;opacity:.85}
+.row{display:flex;align-items:center;gap:10px;min-height:48px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .t{flex:1}
+.ck,.st{width:28px;height:28px;border:2px solid var(--ink);border-radius:7px;background:var(--bg);flex:none;cursor:pointer;display:grid;place-items:center;padding:0;font-size:16px;font-weight:800;line-height:1}
+.ck.on,.st.s1{background:var(--acc);border-color:var(--acc);color:#fff}
+.ck.on::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-1px) rotate(45deg)}
+.st.s2{background:var(--no);border-color:var(--no);color:#fff}
+.done .t{color:var(--mut);text-decoration:line-through}
+.fail .t{color:var(--no)}
+input.t,.inp{border:0;background:transparent;font-size:16px;padding:8px 0;width:100%;outline:none}
+.inp{border-bottom:1px solid var(--line)}
+textarea{resize:vertical;min-height:64px;width:100%;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--soft);font-size:16px;outline:none}
+input:focus,textarea:focus{border-color:var(--ink)}
+.x{border:0;background:none;color:var(--mut);font-size:20px;min-width:36px;height:36px;cursor:pointer;flex:none}
+.x.sure{color:var(--no);font-size:13px}
+.add{margin-top:8px;border:1px dashed var(--mut);border-radius:10px;background:none;width:100%;padding:10px;cursor:pointer;color:var(--mut)}
+.quick{display:flex;gap:8px;align-items:center;border:2px solid var(--ink);border-radius:14px;padding:4px 4px 4px 14px}
+.quick input{flex:1;border:0;background:none;outline:none;font-size:16px;padding:8px 0}
+.btn{border:1px solid var(--ink);border-radius:10px;background:var(--bg);padding:10px 14px;cursor:pointer;white-space:nowrap}
+.btn.dark{background:var(--ink);color:var(--inv)}
+.btn.sure{border-color:var(--no);color:var(--no)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:40px;height:40px;padding:0 12px;border-radius:20px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:15px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--inv);border-color:var(--ink)}
+.tag{display:inline-block;font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:0 6px;margin-left:6px;white-space:nowrap;max-width:140px;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.gsel{width:40px;height:36px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;flex:none;color:transparent;cursor:pointer;padding:0 0 0 9px;appearance:none;-webkit-appearance:none;background-image:linear-gradient(var(--bg),var(--bg))}
+.gsel option{color:initial}
+.gwrap{position:relative;flex:none}
+.gwrap::after{content:"◎";position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;color:var(--mut);font-size:16px}
+.gwrap.on::after{color:var(--acc);content:"◉"}
+.stat{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0}
+.step{display:flex;align-items:center;gap:8px}
+.step b{min-width:52px;text-align:center;font-size:20px;white-space:nowrap}
+.cups{display:flex;gap:4px;flex-wrap:wrap}
+.cup{width:26px;height:34px;border:2px solid var(--ink);border-radius:3px 3px 9px 9px;background:var(--bg);cursor:pointer;padding:0}
+.cup.on{background:var(--acc);border-color:var(--acc)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--bg);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{border:0;background:none;padding:9px 0 11px;font-size:13px;color:var(--mut);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tabs button.on{color:var(--ink);font-weight:700}
+.tabs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2}
+.goal{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px}
+.goal.fin{opacity:.6}
+.goal .gt{font-weight:700;font-size:18px;border:0;background:none;width:100%;outline:none;padding:2px 0}
+.gmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-size:14px;color:var(--mut)}
+.gmeta select,.gmeta input{border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:6px 8px;font-size:16px}
+.pbar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin:8px 0 2px}
+.pbar i{display:block;height:100%;background:var(--acc)}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;margin:18px 0 4px;cursor:pointer;background:none;border:0;width:100%;padding:0;text-align:left}
+.dayh b{font-size:17px}
+.dayh span{font-size:14px;color:var(--mut);white-space:nowrap}
+.jl{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.jl .t{flex:1;padding-top:2px}
+.jl small{color:var(--mut);white-space:nowrap;padding-top:4px;font-size:13px}
+.empty{color:var(--mut);padding:18px 0;text-align:center}
+.heat{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));gap:3px;margin:6px 0 4px}
+.heat i{aspect-ratio:1;border-radius:3px;background:var(--soft);border:1px solid var(--line)}
+.heat i.on{background:var(--acc);border-color:var(--acc)}
+.hb{padding:10px 0;border-bottom:1px solid var(--line)}
+.hb:last-child{border-bottom:0}
+.meta,.note{font-size:13px;color:var(--mut)}
+.note{margin-top:6px}
+.venn{max-width:360px;margin:0 auto;display:block}
+.venn text{font-family:Lexend,sans-serif;fill:var(--ink)}
+.q{margin-top:12px}
+.q label{display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:6px}
+.q label i{width:12px;height:12px;border-radius:50%;flex:none}
+.q p{margin:0 0 6px;font-size:14px;color:var(--mut)}
+.ov{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ov div{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px}
+.ov b{display:block;font-size:15px}
+ol.rules{margin:0;padding:0;list-style:none;counter-reset:r}
+ol.rules li{counter-increment:r;display:grid;grid-template-columns:34px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}
+ol.rules li::before{content:counter(r);font-weight:800;font-size:22px;line-height:1.1}
+ol.rules li:last-child{border-bottom:0}
+ol.rules p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+details{border-bottom:1px solid var(--line);padding:10px 0}
+details:last-child{border-bottom:0}
+summary{cursor:pointer;font-weight:500}
+details p{margin:6px 0 0;font-size:15px;color:var(--mut)}
+.bars{display:flex;align-items:flex-end;gap:2px;height:120px;border-bottom:1px solid var(--ink)}
+.bars i{flex:1;background:var(--ink);border-radius:2px 2px 0 0;min-height:1px}
+.bars i.t{background:var(--acc)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:4px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi{background:var(--soft);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font-size:24px;line-height:1.1;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.ok b{color:var(--acc)}.kpi.no b{color:var(--no)}
+.fig{position:relative;height:170px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.leg{display:flex;gap:14px;font-size:13px;color:var(--mut)}
+.leg i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:5px}
+.sync{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.sync.ok i{background:var(--acc)}.sync.err i{background:var(--no)}
+@media (prefers-reduced-motion:no-preference){.ring circle{transition:stroke-dashoffset .4s}.wd .bar,.pbar i{transition:all .3s}}
+</style>
+
+</head>
+<body>
+<header id="hdr"><div class="wrap" id="head"></div></header>
+<main class="wrap" id="view"></main>
+<nav class="tabs" id="tabs">
+  <button data-a="tab" data-v="bugun"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Bugun</button>
+  <button data-a="tab" data-v="maqsad"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/></svg>Maqsadlar</button>
+  <button data-a="tab" data-v="jurnal"><svg viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5z"/><path d="M8 10l2 2 4-4M8 16h8"/></svg>Jurnal</button>
+  <button data-a="tab" data-v="ikigai"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><circle cx="8" cy="13" r="5"/><circle cx="16" cy="13" r="5"/><circle cx="12" cy="17" r="5"/></svg>Ikigai</button>
+  <button data-a="tab" data-v="hisobot"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Hisobot</button>
+</nav>
+
+<script>
+{
+const KEY='kunlik-reja-v2';
+const OY=['Yanvar','Fevral','Mart','Aprel','May','Iyun','Iyul','Avgust','Sentabr','Oktabr','Noyabr','Dekabr'];
+const HK=['Ya','Du','Se','Ch','Pa','Ju','Sh'];
+const HKF=['Yakshanba','Dushanba','Seshanba','Chorshanba','Payshanba','Juma','Shanba'];
+const CATS=['Ish','O\'qish','Sog\'liq','Moliya','Oila','Shaxsiy'];
+const TABS=['bugun','maqsad','jurnal','ikigai','hisobot'];
+const RULES=[
+ ['Doim faol bo\'ling, nafaqaga chiqmang','Sevgan ishingizni tashlamang. Okinavaliklar 90 yoshda ham bog\'da ishlaydi.'],
+ ['Shoshmang','Sekin, ongli yashash stressni kamaytiradi va umrni uzaytiradi.'],
+ ['Qorinni to\'liq to\'ydirmang','"Hara hachi bu": 80% to\'yganingizda to\'xtang.'],
+ ['Yaxshi do\'stlar bilan o\'raning','"Moai": bir-birini qo\'llab-quvvatlaydigan doimiy davra.'],
+ ['Keyingi tug\'ilgan kuningizga tayyorlaning','Har kuni harakat qiling: yurish, cho\'zilish, ertalabki mashq.'],
+ ['Tabassum qiling','Xushmuomalalik do\'st orttiradi va o\'zingizni ham tinchlantiradi.'],
+ ['Tabiat bilan qayta bog\'laning','Har kuni ozgina bo\'lsa ham ochiq havoda bo\'ling.'],
+ ['Minnatdor bo\'ling','Ota-ona, do\'stlar, tabiat va hayotning o\'zi uchun shukr qiling.'],
+ ['Hozirgi lahzada yashang','O\'tmishga afsuslanmang, kelajakdan qo\'rqmang. Bor narsa: bugun.'],
+ ['Ikigai\'ingizga ergashing','Sizni har kuni o\'rningizdan turg\'izadigan sababni toping va unga amal qiling.']];
+const CONCEPTS=[
+ ['Oqim (flow)','Ishga shunchalik berilasizki, vaqtni unutasiz. Uchun: aniq maqsad, bitta vazifa, chalg\'ituvchilarsiz (telefon boshqa xonada), qiyin, lekin uddalasa bo\'ladigan ish.'],
+ ['Hara hachi bu','Ovqatni 80% to\'yguncha yeng. Kichik idish, sekin chaynash, sabzavot ko\'p, shakar va tuz kam.'],
+ ['Moai','Bir-biriga yordam beradigan kichik do\'stlar guruhi. Haftada bir marta yaqinlaringiz bilan uchrashing.'],
+ ['Radio taisō','Yaponlarning 5–10 daqiqalik ertalabki mashqi: bo\'g\'imlarni aylantirish, cho\'zilish, nafas.'],
+ ['Wabi-sabi','Nomukammallikdagi go\'zallik. Har kuni mukammal bo\'lmasa ham, davom etish muhim.'],
+ ['Ichi-go ichi-e','"Bir uchrashuv, bir imkoniyat": har bir lahza faqat bir marta bo\'ladi, uni qadrlang.'],
+ ['Kaizen','Har kuni 1% yaxshilanish. Katta o\'zgarish emas, kichik qadamlar.']];
+const IK=[
+ ['love','Nimani yaxshi ko\'rasiz?','Vaqtni unutib qiladigan ishingiz, bolalikdagi qiziqishlar.','#e5484d'],
+ ['good','Nimani yaxshi qila olasiz?','Odamlar sizdan maslahat so\'raydigan ko\'nikmalar.','#3e63dd'],
+ ['need','Dunyoga nima kerak?','Atrofingizda qaysi muammo sizni bezovta qiladi?','#2e9e4f'],
+ ['paid','Nima uchun pul to\'lashadi?','Qaysi ko\'nikmangiz yoki xizmatingiz pul keltiradi?','#d4930d']];
+
+const pad=n=>String(n).padStart(2,'0');
+const kof=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dof=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(k,n)=>{const d=dof(k);d.setDate(d.getDate()+n);return kof(d)};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const now=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const TODAY=kof(new Date());
+const fmtDay=k=>{const d=dof(k);return (k===TODAY?'Bugun, ':k===add(TODAY,-1)?'Kecha, ':'')+d.getDate()+'-'+OY[d.getMonth()].toLowerCase()+', '+HKF[d.getDay()].toLowerCase()};
+
+function defaults(){return{
+  habits:['05:00 da turish','Sport / mashq','Kitob o\'qish (20 bet)','Kunni rejalash','Fast-food yo\'q','Ijtimoiy tarmoqsiz','Kundalik yozish','Meditatsiya (10 daq)'].map((n,i)=>({id:'h'+i,n})),
+  morning:['Uyg\'onib 1 stakan suv','Radio taisō: 10 daqiqa cho\'zilish','Bugungi niyat va 3 vazifa','Birinchi 30 daqiqa telefonsiz'],
+  evening:['Kun xulosasi va 3 ta shukr','Ertangi 3 vazifani yozish','Uxlashdan 1 soat oldin ekransiz','23:00 gacha uxlash'],
+  ik:{love:'',good:'',need:'',paid:'',st:''},goals:[],days:{}}}
+let db=defaults();
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days)db=Object.assign(defaults(),s)}catch(e){}
+let cur=TODAY,tab=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'bugun',sure='',jf='all',jq='',jn=30,gf='faol';
+
+/* ---------- storage: this device + cloud (signed-in user's private space) ---------- */
+let store=null,me=null,ready=false,syncState='local';const dirty=new Set(),timers={};
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){}};
+const mkey=k=>'m-'+k.slice(0,7);
+function touch(key){saveLocal();dirty.add(key);if(!ready)return;clearTimeout(timers[key]);timers[key]=setTimeout(()=>flush(key),700)}
+async function flush(key){
+  if(!store||!me)return;const ref=store.doc('data/users/'+me+'/'+key);
+  let body;
+  if(key==='cfg')body={habits:db.habits,morning:db.morning,evening:db.evening,ik:db.ik};
+  else if(key==='goals')body={list:db.goals};
+  else{const p=key.slice(2),days={};for(const k in db.days)if(k.startsWith(p))days[k]=db.days[k];body={days}}
+  try{await ref.set(JSON.parse(JSON.stringify(body)));dirty.delete(key);setSync('ok')}catch(e){setSync('err',e&&e.code)}}
+function setSync(s,c){syncState=s;const el=document.getElementById('sync');if(el)el.outerHTML=syncHtml()}
+function syncHtml(){const m={local:'Faqat shu qurilmada saqlanmoqda',load:'Bulut bilan ulanmoqda…',ok:'Bulutda saqlandi: telefon va kompyuterda bir xil',err:'Bulutga yozib bo\'lmadi, shu qurilmada saqlandi'};return `<div class="sync ${syncState}" id="sync"><i></i>${m[syncState]}</div>`}
+function applyRemote(snap){
+  for(const d of snap.docs){if(dirty.has(d.id))continue;const v=d.data();if(!v)continue;
+    if(d.id==='cfg'){['habits','morning','evening','ik'].forEach(f=>{if(v[f])db[f]=JSON.parse(JSON.stringify(v[f]))})}
+    else if(d.id==='goals'){db.goals=JSON.parse(JSON.stringify(v.list||[]))}
+    else if(d.id.startsWith('m-')){const p=d.id.slice(2);for(const k of Object.keys(db.days))if(k.startsWith(p))delete db.days[k];Object.assign(db.days,JSON.parse(JSON.stringify(v.days||{})))}}
+  saveLocal();softRender()}
+let pend=false;
+function softRender(){const a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.closest('#view')){pend=true;return}render()}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(pend&&!document.activeElement?.closest?.('#view input,#view textarea')){pend=false;render()}},50));
+(async()=>{
+  try{
+    const c=window.claude;if(!c||!c.use)return;
+    syncState='load';setSync('load');
+    const [d,u]=await Promise.all([c.use('db'),c.use('user')]);
+    const id=u?await u.id():null;if(!d||!id){setSync('local');return}
+    store=d;me=id;
+    const t=setTimeout(()=>{if(!ready)setSync('err')},10000);
+    store.collection('data/users/'+me).onSnapshot(snap=>{
+      if(snap.metadata.fromCache&&!ready){applyRemote(snap);return}
+      if(!ready){ready=true;clearTimeout(t);applyRemote(snap);[...dirty].forEach(k=>flush(k));setSync('ok');return}
+      if(!snap.metadata.hasPendingWrites)applyRemote(snap)},
+      ()=>{clearTimeout(t);setSync('err')});
+  }catch(e){setSync('local')}})();
+
+/* ---------- model ---------- */
+function blank(){return{intent:'',top:[{t:'',s:0},{t:'',s:0},{t:'',s:0}],tasks:[],h:{},m:{},e:{},mood:0,sleep:0,water:0,grat:['','',''],well:'',better:''}}
+function day(k=cur){return db.days[k]||(db.days[k]=blank())}
+const items=d=>d?[...d.top.filter(x=>x.t),...d.tasks.filter(x=>x.t)]:[];
+function score(k){const d=db.days[k];if(!d)return 0;const it=items(d);
+  const tot=it.length+db.morning.length+db.habits.length+db.evening.length;
+  const dn=it.filter(x=>x.s===1).length+db.morning.filter((_,i)=>d.m[i]).length+db.habits.filter(h=>d.h[h.id]).length+db.evening.filter((_,i)=>d.e[i]).length;
+  return tot?dn/tot:0}
+function streak(id){let n=0,k=TODAY;if(!db.days[k]?.h[id])k=add(k,-1);while(db.days[k]?.h[id]){n++;k=add(k,-1)}return n}
+function best(id){const ks=Object.keys(db.days).sort();let b=0,c=0;if(!ks.length)return 0;for(let k=ks[0];k<=TODAY;k=add(k,1)){c=db.days[k]?.h[id]?c+1:0;if(c>b)b=c}return b}
+const goal=id=>db.goals.find(g=>g.id===id);
+function gprog(g){const n=g.steps.length;return n?g.steps.filter(s=>s.s===1).length/n:(g.done?1:0)}
+function gwork(id){let ok=0,no=0;for(const k in db.days)for(const x of items(db.days[k]))if(x.g===id){if(x.s===1)ok++;else if(x.s===2)no++}return[ok,no]}
+const ST=['Belgilanmagan','Bajarildi','Bajarilmadi'];
+const st=(s,a,v)=>`<button class="st s${s||0}" data-a="${a}" data-v="${esc(v)}" aria-label="${ST[s||0]}, o'zgartirish uchun bosing">${s===1?'✓':s===2?'✕':''}</button>`;
+const ck=(on,a,v)=>`<button class="ck${on?' on':''}" data-a="${a}" data-v="${esc(v)}" aria-pressed="${!!on}" aria-label="Belgilash"></button>`;
+const gpick=(x,path)=>{const opts=db.goals.filter(g=>!g.done||g.id===x.g);if(!opts.length)return'';return `<span class="gwrap${x.g?' on':''}"><select class="gsel" data-f="${path}.g" aria-label="Maqsadga bog'lash"><option value="">Maqsadsiz</option>${opts.map(g=>`<option value="${esc(g.id)}"${g.id===x.g?' selected':''}>${esc(g.t||'Nomsiz maqsad')}</option>`).join('')}</select></span>`};
+const gtag=x=>x.g&&goal(x.g)?`<span class="tag">◉ ${esc(goal(x.g).t)}</span>`:'';
+
+/* ---------- views ---------- */
+function head(){
+  const d=dof(cur),p=score(cur),C=2*Math.PI*27,mon=add(cur,-((d.getDay()+6)%7));
+  let w='';for(let i=0;i<7;i++){const k=add(mon,i),dd=dof(k);w+=`<button class="wd${k===cur?' on':''}${k===TODAY?' today':''}" data-a="day" data-v="${k}"><i>${HK[dd.getDay()]}</i><b>${dd.getDate()}</b><span class="bar" style="height:${Math.round(score(k)*24)}px"></span></button>`}
+  document.getElementById('head').innerHTML=`<div class="hrow">
+   <button class="nav" data-a="shift" data-v="-1" aria-label="Oldingi kun">‹</button>
+   <h1>${cur===TODAY?'Bugun':cur===add(TODAY,-1)?'Kecha':cur===add(TODAY,1)?'Ertaga':HKF[d.getDay()]}<small>${d.getDate()}-${OY[d.getMonth()].toLowerCase()}, ${HKF[d.getDay()].toLowerCase()}</small></h1>
+   <button class="nav" data-a="shift" data-v="1" aria-label="Keyingi kun">›</button>
+   <div class="ring"><svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="32" r="27" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="32" cy="32" r="27" fill="none" stroke="var(--acc)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p)}" transform="rotate(-90 32 32)"/></svg><b>${Math.round(p*100)}%</b></div>
+  </div><div class="week">${w}</div>`}
+
+function vBugun(){
+  const d=day(),doy=Math.floor((dof(cur)-new Date(dof(cur).getFullYear(),0,0))/864e5),R=RULES[doy%10];
+  const it=items(d),ok=it.filter(x=>x.s===1).length,no=it.filter(x=>x.s===2).length,left=it.length-ok;
+  const list=(arr,set,a)=>arr.map((t,i)=>`<div class="row${set[i]?' done':''}">${ck(set[i],a,i)}<span class="t">${esc(t)}</span></div>`).join('');
+  const trow=(x,i,kind)=>`<div class="row${x.s===1?' done':x.s===2?' fail':''}">${st(x.s,kind,i)}<input class="t" id="${kind}${i}" data-f="${kind}.${i}" value="${esc(x.t)}" placeholder="${kind==='top'?(i+1)+'-muhim vazifa':'Ish yoki vazifa'}">${x.tm?`<small class="meta">${esc(x.tm)}</small>`:''}${gpick(x,kind+'.'+i)}${kind==='tasks'?`<button class="x" data-a="delTask" data-v="${i}" aria-label="O'chirish">×</button>`:''}</div>`;
+  return `<section><form class="quick" id="qf"><input id="qi" placeholder="Nima qildingiz?" autocomplete="off" aria-label="Qilingan ish"><button class="btn dark" type="submit">✓ Qildim</button></form>
+   <p class="note">Bosilgan har bir ish jurnalga "bajarildi" bo'lib, vaqti bilan yoziladi. Katakchani bosish: bo'sh → ✓ bajarildi → ✕ bajarilmadi.</p></section>
+  <section><div class="card rule"><strong>Kun qoidasi ${doy%10+1}/10 · ${esc(R[0])}</strong><p>${esc(R[1])}</p></div></section>
+  <section><h2>Bugungi niyat</h2><input class="inp" id="intent" data-f="intent" value="${esc(d.intent)}" placeholder="Bugun qanday inson bo'laman?"></section>
+  <section><h2>3 asosiy vazifa <span>eng muhimi birinchi</span></h2><div class="card">${d.top.map((x,i)=>trow(x,i,'top')).join('')}</div></section>
+  <section><h2>Ishlar ro'yxati <span>✓ ${ok} · ✕ ${no} · qoldi ${Math.max(0,left-no)}</span></h2><div class="card">${d.tasks.map((x,i)=>trow(x,i,'tasks')).join('')||'<p class="meta">Hozircha yo\'q. Yuqorida "Qildim"ga yozing yoki rejaga qo\'shing.</p>'}</div>
+   <button class="add" data-a="addTask">+ Rejaga ish qo'shish</button>
+   ${it.some(x=>x.s!==1)?`<button class="add" data-a="carry">↪ Bajarilmaganlarni ertangi kunga o'tkazish</button>`:''}</section>
+  <section><h2>Ertalabki tartib <span>${db.morning.filter((_,i)=>d.m[i]).length}/${db.morning.length}</span></h2><div class="card">${list(db.morning,d.m,'mor')}</div></section>
+  <section><h2>Odatlar <span>${db.habits.filter(h=>d.h[h.id]).length}/${db.habits.length}</span></h2><div class="card">${db.habits.map(h=>{const s=streak(h.id);return `<div class="row${d.h[h.id]?' done':''}">${ck(d.h[h.id],'hab',h.id)}<span class="t">${esc(h.n)}</span>${s>1?`<span class="meta">${s} kun ketma-ket</span>`:''}</div>`}).join('')}</div></section>
+  <section><h2>Holat</h2><div class="card" style="padding-block:10px">
+   <div class="meta">Kayfiyat (1–10)</div><div class="chips" style="margin:6px 0 10px">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<button class="chip${d.mood===n?' on':''}" data-a="mood" data-v="${n}">${n}</button>`).join('')}</div>
+   <div class="stat"><span>Uyqu</span><div class="step"><button class="nav" data-a="sleep" data-v="-0.5" aria-label="Kamaytirish">−</button><b>${d.sleep||0} s</b><button class="nav" data-a="sleep" data-v="0.5" aria-label="Oshirish">+</button></div></div>
+   <div class="stat"><span>Suv <span class="meta">${d.water}/8</span></span><div class="cups">${[1,2,3,4,5,6,7,8].map(n=>`<button class="cup${d.water>=n?' on':''}" data-a="water" data-v="${n}" aria-label="${n} stakan"></button>`).join('')}</div></div>
+  </div></section>
+  <section><h2>Kechki tartib <span>${db.evening.filter((_,i)=>d.e[i]).length}/${db.evening.length}</span></h2><div class="card">${list(db.evening,d.e,'eve')}</div></section>
+  <section><h2>Kun xulosasi</h2>
+   <div class="meta">Bugun nimalar uchun shukr qilaman?</div>${d.grat.map((g,i)=>`<input class="inp" id="grat${i}" data-f="grat.${i}" value="${esc(g)}" placeholder="${i+1}.">`).join('')}
+   <div class="q"><label for="well">Bugun nima yaxshi bo'ldi?</label><textarea id="well" data-f="well">${esc(d.well)}</textarea></div>
+   <div class="q"><label for="better">Nima bajarilmadi va nega? Ertaga nimani yaxshilayman?</label><textarea id="better" data-f="better">${esc(d.better)}</textarea></div>
+  </section>`}
+
+function vMaqsad(){
+  const act=db.goals.filter(g=>!g.done),fin=db.goals.filter(g=>g.done),show=gf==='faol'?act:fin;
+  const avg=act.length?act.reduce((a,g)=>a+gprog(g),0)/act.length:0;
+  return `<h1 class="ttl">Maqsadlar</h1>
+  <section><div class="kpis"><div class="kpi"><b>${act.length}</b><span>faol maqsad</span></div><div class="kpi ok"><b>${fin.length}</b><span>erishilgan</span></div><div class="kpi"><b>${Math.round(avg*100)}%</b><span>o'rtacha progress</span></div></div></section>
+  <section><div class="chips"><button class="chip${gf==='faol'?' on':''}" data-a="gf" data-v="faol">Faol (${act.length})</button><button class="chip${gf==='fin'?' on':''}" data-a="gf" data-v="fin">Erishilgan (${fin.length})</button></div></section>
+  <section>${show.map(g=>{const p=gprog(g),[ok,no]=gwork(g.id),dl=g.due?Math.round((dof(g.due)-dof(TODAY))/864e5):null;
+   return `<div class="goal${g.done?' fin':''}">
+    <input class="gt" id="gt${g.id}" data-f="g.${g.id}.t" value="${esc(g.t)}" placeholder="Maqsad nomi (aniq va o'lchanadigan)">
+    <div class="gmeta"><select data-f="g.${g.id}.cat" aria-label="Yo'nalish">${CATS.map(c=>`<option${c===g.cat?' selected':''}>${c}</option>`).join('')}</select>
+     <label>Muddat <input type="date" data-f="g.${g.id}.due" value="${esc(g.due||'')}"></label>
+     ${dl!==null&&!g.done?`<span style="color:${dl<0?'var(--no)':'var(--mut)'}">${dl<0?Math.abs(dl)+' kun o\'tdi':dl+' kun qoldi'}</span>`:''}</div>
+    <div class="pbar"><i style="width:${Math.round(p*100)}%"></i></div>
+    <div class="meta">${Math.round(p*100)}% · qadamlar ${g.steps.filter(s=>s.s===1).length}/${g.steps.length} · shu maqsad uchun ishlar: ✓ ${ok}, ✕ ${no}</div>
+    <div style="margin-top:4px">${g.steps.map((s,i)=>`<div class="row${s.s===1?' done':s.s===2?' fail':''}">${st(s.s,'gstep',g.id+'.'+i)}<input class="t" id="gs${g.id}${i}" data-f="gs.${g.id}.${i}" value="${esc(s.t)}" placeholder="Qadam"><button class="x" data-a="delStep" data-v="${g.id}.${i}" aria-label="O'chirish">×</button></div>`).join('')}</div>
+    <div class="btns" style="margin-top:8px"><button class="btn" data-a="addStep" data-v="${g.id}">+ Qadam</button><button class="btn${g.done?'':' dark'}" data-a="gdone" data-v="${g.id}">${g.done?'Qayta ochish':'✓ Erishildi'}</button><button class="btn${sure===g.id?' sure':''}" data-a="delGoal" data-v="${g.id}">${sure===g.id?'O\'chirilsinmi?':'O\'chirish'}</button></div>
+   </div>`}).join('')||`<p class="empty">${gf==='faol'?'Hali maqsad yo\'q. Birinchisini qo\'shing.':'Hali erishilgan maqsad yo\'q.'}</p>`}
+   <button class="add" data-a="addGoal">+ Yangi maqsad</button></section>
+  <section><h2>Yaxshi maqsad qanday yoziladi</h2><div class="card">
+   <details><summary>SMART qoidasi</summary><p>Aniq (nima?), o'lchanadigan (qancha?), erishsa bo'ladigan, siz uchun muhim, muddatli (qachongacha?). Masalan: "Bahorgacha IELTS 6.5 olish", "Dekabrgacha 5 kg vazn tashlash".</p></details>
+   <details><summary>Katta maqsadni qadamlarga bo'ling</summary><p>Har bir qadam 1–7 kunda bajariladigan bo'lsin. Kundalik ishlarni ◎ belgisi orqali maqsadga bog'lang: jurnalda qaysi maqsad uchun qancha ish qilinganini ko'rasiz.</p></details>
+   <details><summary>Ikigai bilan bog'lang</summary><p>Har bir maqsad sevgan ishingiz, mahoratingiz, dunyo ehtiyoji yoki daromadingizdan biriga xizmat qilsin. Hech biriga xizmat qilmasa, kerakmi deb o'ylab ko'ring.</p></details>
+  </div></section>`}
+
+function vJurnal(){
+  const ks=Object.keys(db.days).filter(k=>k<=add(TODAY,1)).sort().reverse();
+  const q=jq.trim().toLowerCase();
+  let all=[];ks.forEach(k=>items(db.days[k]).forEach(x=>all.push([k,x])));
+  const last30=all.filter(([k])=>k>add(TODAY,-30));
+  const c30=[1,2].map(s=>last30.filter(([,x])=>x.s===s).length);
+  const match=x=>(jf==='all'||(jf==='ok'&&x.s===1)||(jf==='no'&&x.s===2)||(jf==='wait'&&!x.s))&&(!q||x.t.toLowerCase().includes(q)||(goal(x.g)?.t||'').toLowerCase().includes(q));
+  let html='',shown=0;
+  for(const k of ks){if(shown>=jn)break;const d=db.days[k],its=[...d.top.map((x,i)=>[x,'top',i]),...d.tasks.map((x,i)=>[x,'tasks',i])].filter(([x])=>x.t&&match(x));if(!its.length)continue;shown++;
+    const a=items(d);html+=`<button class="dayh" data-a="goDay" data-v="${k}"><b>${fmtDay(k)}</b><span>✓ ${a.filter(x=>x.s===1).length} · ✕ ${a.filter(x=>x.s===2).length} / ${a.length}</span></button>
+    ${its.map(([x,kind,i])=>`<div class="jl${x.s===1?' done':x.s===2?' fail':''}">${st(x.s,'jst',k+'|'+kind+'|'+i)}<span class="t">${esc(x.t)}${gtag(x)}</span>${x.tm?`<small>${esc(x.tm)}</small>`:''}</div>`).join('')}`}
+  return `<h1 class="ttl">Jurnal</h1><p class="meta" style="margin:4px 0 0">Qilgan va qilmagan barcha ishlaringiz, kunma-kun.</p>
+  <section><div class="kpis"><div class="kpi ok"><b>${c30[0]}</b><span>bajarildi (30 kun)</span></div><div class="kpi no"><b>${c30[1]}</b><span>bajarilmadi</span></div><div class="kpi"><b>${c30[0]+c30[1]?Math.round(c30[0]/(c30[0]+c30[1])*100):0}%</b><span>bajarish darajasi</span></div></div></section>
+  <section><div class="chips">${[['all','Hammasi'],['ok','✓ Bajarildi'],['no','✕ Bajarilmadi'],['wait','Belgilanmagan']].map(([v,l])=>`<button class="chip${jf===v?' on':''}" data-a="jf" data-v="${v}">${l}</button>`).join('')}</div>
+   <input class="inp" id="jq" data-f="jq" value="${esc(jq)}" placeholder="Qidirish: ish yoki maqsad nomi" style="margin-top:8px"></section>
+  <section id="jlist">${html||'<p class="empty">Bu yerda hali yozuv yo\'q. "Bugun" sahifasida "Qildim"ga yozing.</p>'}
+   ${shown>=jn?`<button class="add" data-a="more">Ko'proq ko'rsatish</button>`:''}</section>`}
+
+function venn(){
+  const P=[[150,100],[100,150],[200,150],[150,200]];
+  const c=IK.map((q,i)=>{const on=(db.ik[q[0]]||'').trim();return `<circle cx="${P[i][0]}" cy="${P[i][1]}" r="80" fill="${q[3]}" fill-opacity="${on?.42:.14}" stroke="${q[3]}" stroke-width="2"/>`}).join('');
+  const T=(x,y,t,s=12,w=500)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${s}" font-weight="${w}">${t}</text>`;
+  return `<svg class="venn" viewBox="10 10 280 280" role="img" aria-label="Ikigai diagrammasi">${c}
+  ${T(150,52,'Sevgan')}${T(150,66,'ishim')}${T(50,154,'Mahorat')}${T(248,146,'Dunyo')}${T(248,160,'ehtiyoji')}${T(150,242,'Pul')}${T(150,256,'topish')}
+  ${T(108,108,'Ehtiros',11,400)}${T(192,108,'Missiya',11,400)}${T(108,198,'Kasb',11,400)}${T(192,198,'Chaqiriq',11,400)}
+  <circle cx="150" cy="150" r="22" fill="var(--ink)"/><text x="150" y="154" text-anchor="middle" font-size="10" font-weight="800" style="fill:var(--inv)">IKIGAI</text></svg>`}
+function vIkigai(){
+  const done=IK.filter(q=>(db.ik[q[0]]||'').trim()).length;
+  return `<h1 class="ttl">Ikigai</h1><section style="margin-top:6px"><p class="meta" style="margin-top:0;font-size:14px">Yaponcha "yashash sababi". Héctor García va Francesc Miralles kitobi Okinava orolidagi uzoq umr ko'radigan odamlar hayotiga asoslangan. To'rt savolga javob yozing: doiralar to'ladi (<span id="ikn">${done}</span>/4).</p>${venn()}</section>
+  <section>${IK.map(q=>`<div class="q"><label for="ik-${q[0]}"><i style="background:${q[3]}"></i>${q[1]}</label><p>${q[2]}</p><textarea id="ik-${q[0]}" data-f="ik.${q[0]}" placeholder="Har qatorga bittadan yozing">${esc(db.ik[q[0]])}</textarea></div>`).join('')}</section>
+  <section><h2>Kesishmalar</h2><div class="ov">
+   <div><b>Ehtiros</b>Sevgan + yaxshi qila oladigan ish. Foyda bo'lmasa, "foydasiz" his bo'ladi.</div>
+   <div><b>Missiya</b>Sevgan + dunyoga kerak. Pulsiz bo'lsa, qiynaladi.</div>
+   <div><b>Kasb</b>Mahorat + pul. Qulay, lekin ichki bo'shliq his qilinadi.</div>
+   <div><b>Chaqiriq</b>Dunyoga kerak + pul. Hayajonli, lekin noaniqlik ko'p.</div></div>
+   <p class="note">To'rttasi kesishgan joy: Ikigai.</p></section>
+  <section><h2>Mening Ikigai'im</h2><textarea id="ik-st" data-f="ik.st" placeholder="Masalan: Bilimimni sodda qilib tushuntirib, yoshlarga kimyoni sevdirish.">${esc(db.ik.st)}</textarea><p class="note">Bir gapda yozing va har kuni ertalab o'qing. Maqsadlaringiz shunga xizmat qilsin.</p></section>
+  <section><h2>Ikigai'ning 10 qoidasi</h2><div class="card"><ol class="rules">${RULES.map(r=>`<li><div><b>${esc(r[0])}</b><p>${esc(r[1])}</p></div></li>`).join('')}</ol></div></section>
+  <section><h2>Kitobdagi tushunchalar</h2><div class="card">${CONCEPTS.map(c=>`<details><summary>${c[0]}</summary><p>${c[1]}</p></details>`).join('')}</div></section>`}
+
+function vHisobot(){
+  const ks=[];for(let i=29;i>=0;i--)ks.push(add(TODAY,-i));
+  const sc=ks.map(score),has=ks.filter(k=>db.days[k]);
+  const avg=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+  const moods=has.map(k=>db.days[k].mood).filter(Boolean),sl=has.map(k=>db.days[k].sleep).filter(Boolean),wa=has.map(k=>db.days[k].water).filter(Boolean);
+  const w7=avg(sc.slice(-7)),w14=avg(sc.slice(-14,-7));
+  const ed=(arr,w,t)=>`<section><h2>${t}</h2><div class="card">${arr.map((x,i)=>`<div class="row"><input class="t" id="${w}${i}" data-f="${w}.${i}" value="${esc(x)}"><button class="x${sure===w+i?' sure':''}" data-a="delR" data-v="${w}.${i}">${sure===w+i?'O\'chirilsinmi?':'×'}</button></div>`).join('')}</div><button class="add" data-a="addR" data-v="${w}">+ Qo'shish</button></section>`;
+  return `<h1 class="ttl">Hisobot</h1>
+  <section><h2>Oxirgi 30 kun <span>kunlik bajarilgan %</span></h2><div class="bars">${sc.map((v,i)=>`<i class="${i===29?'t':''}" style="height:${Math.max(1,v*100)}%" title="${ks[i]}: ${Math.round(v*100)}%"></i>`).join('')}</div><div class="axis"><span>${dof(ks[0]).getDate()} ${OY[dof(ks[0]).getMonth()].slice(0,3)}</span><span>bugun</span></div></section>
+  <section><div class="kpis k4">
+   <div class="kpi"><b>${Math.round(w7*100)}%</b><span>shu hafta${w14?' '+(w7>=w14?'▲':'▼')+Math.abs(Math.round((w7-w14)*100)):''}</span></div>
+   <div class="kpi"><b>${moods.length?avg(moods).toFixed(1):'–'}</b><span>o'rtacha kayfiyat</span></div>
+   <div class="kpi"><b>${sl.length?avg(sl).toFixed(1)+' s':'–'}</b><span>o'rtacha uyqu</span></div>
+   <div class="kpi"><b>${wa.length?avg(wa).toFixed(1):'–'}</b><span>stakan suv / kun</span></div></div></section>
+  <section><h2>Kayfiyat va uyqu</h2><div class="leg"><span><i style="background:var(--acc)"></i>Kayfiyat</span><span><i style="background:var(--ink)"></i>Uyqu (soat)</span></div><div class="fig" id="mfig"></div></section>
+  <section><h2>Odatlar <span>30 kun</span></h2><div class="card">${db.habits.map(h=>{const n=ks.filter(k=>db.days[k]?.h[h.id]).length;return `<div class="hb"><div style="display:flex;gap:6px;align-items:center"><input class="t" id="hn${h.id}" data-f="hn.${h.id}" value="${esc(h.n)}" style="font-weight:500"><button class="x${sure===h.id?' sure':''}" data-a="delHabit" data-v="${h.id}">${sure===h.id?'O\'chirilsinmi?':'×'}</button></div><div class="heat">${ks.map(k=>`<i class="${db.days[k]?.h[h.id]?'on':''}"></i>`).join('')}</div><div class="meta">${n}/30 kun · ${Math.round(n/30*100)}% · hozir ${streak(h.id)} kun ketma-ket · rekord ${best(h.id)}</div></div>`}).join('')}</div><button class="add" data-a="addHabit">+ Odat qo'shish</button>
+   <p class="note">Yangi odatni mavjudiga ulang ("choy ichgach, 10 bet o'qiyman"). Boshida 2 daqiqalik versiyasidan boshlang.</p></section>
+  ${ed(db.morning,'morning','Ertalabki tartib')}${ed(db.evening,'evening','Kechki tartib')}
+  <section><h2>Saqlash</h2><div class="card" style="padding-block:12px">${syncHtml()}
+   <p class="meta">Claude hisobingizga kirgan holda ochsangiz, ma'lumotlar bulutda shaxsiy saqlanadi: telefonda yozganingiz kompyuterda ham chiqadi. Boshqalar ko'rmaydi. Qo'shimcha zaxira uchun matnni nusxalab saqlab qo'ying.</p>
+   <div class="btns"><button class="btn dark" data-a="export">Zaxira nusxa</button><button class="btn" data-a="import">Tiklash</button></div>
+   <textarea id="io" style="margin-top:10px" hidden placeholder="Zaxira matnini shu yerga qo'ying va yana &quot;Tiklash&quot;ni bosing"></textarea><p class="note" id="iomsg"></p></div></section>`}
+
+function moodChart(){const s=document.getElementById('mfig');if(!s)return;
+  const ks=[];for(let i=29;i>=0;i--)ks.push(add(TODAY,-i));
+  const draw=()=>{const W=s.clientWidth,H=s.clientHeight,L=24,Rm=8,T=8,B=20,x=i=>L+i*(W-L-Rm)/29,y=v=>T+(1-v/12)*(H-T-B);
+   const line=(f,c)=>{let p='',on=false;ks.forEach((k,i)=>{const v=db.days[k]?.[f];if(v){p+=(on?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);on=true}else on=false});return `<path d="${p}" fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round"/>`};
+   s.innerHTML=`<svg>${[0,4,8,12].map(v=>`<line x1="${L}" x2="${W-Rm}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="13" fill="var(--mut)">${v}</text>`).join('')}${line('sleep','var(--ink)')}${line('mood','var(--acc)')}</svg>`};
+  draw();const mro=new ResizeObserver(draw);mro.observe(s)}
+
+function render(){
+  document.getElementById('hdr').hidden=tab!=='bugun';
+  if(tab==='bugun')head();
+  document.getElementById('view').innerHTML={bugun:vBugun,maqsad:vMaqsad,jurnal:vJurnal,ikigai:vIkigai,hisobot:vHisobot}[tab]();
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.v===tab));
+  if(tab==='hisobot')moodChart();
+}
+
+/* ---------- events ---------- */
+const cyc=s=>((s||0)+1)%3;
+document.addEventListener('submit',e=>{if(e.target.id!=='qf')return;e.preventDefault();const i=document.getElementById('qi'),t=i.value.trim();if(!t)return;
+  day().tasks.push({t,s:1,tm:cur===TODAY?now():''});touch(mkey(cur));render();document.getElementById('qi')?.focus()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;
+  const a=b.dataset.a,v=b.dataset.v;let keep=false,key=null;
+  const D=()=>{key=mkey(cur);return day()};
+  if(a==='tab'){tab=v;try{history.replaceState(null,'','#'+v)}catch(_){}window.scrollTo(0,0)}
+  else if(a==='day')cur=v;
+  else if(a==='shift')cur=add(cur,+v);
+  else if(a==='goDay'){cur=v;tab='bugun';window.scrollTo(0,0)}
+  else if(a==='top'){const x=D().top[v];x.s=cyc(x.s);if(x.s===1&&!x.tm&&cur===TODAY)x.tm=now()}
+  else if(a==='tasks'){const x=D().tasks[v];x.s=cyc(x.s);if(x.s===1&&!x.tm&&cur===TODAY)x.tm=now()}
+  else if(a==='jst'){const[k,kind,i]=v.split('|');const x=db.days[k][kind][i];x.s=cyc(x.s);key=mkey(k)}
+  else if(a==='hab'){const d=D();d.h[v]?delete d.h[v]:d.h[v]=1}
+  else if(a==='mor'){const d=D();d.m[v]?delete d.m[v]:d.m[v]=1}
+  else if(a==='eve'){const d=D();d.e[v]?delete d.e[v]:d.e[v]=1}
+  else if(a==='mood'){const d=D();d.mood=d.mood===+v?0:+v}
+  else if(a==='sleep'){const d=D();d.sleep=Math.min(14,Math.max(0,(d.sleep||0)+(+v)))}
+  else if(a==='water'){const d=D();d.water=d.water===+v?+v-1:+v}
+  else if(a==='addTask'){const d=D();d.tasks.push({t:'',s:0});touch(key);render();document.getElementById('tasks'+(d.tasks.length-1))?.focus();return}
+  else if(a==='delTask')D().tasks.splice(v,1);
+  else if(a==='carry'){const d=D(),nk=add(cur,1),n=day(nk);let c=0;
+    [...d.top,...d.tasks].forEach(x=>{if(x.t&&x.s!==1){n.tasks.push({t:x.t,s:0,g:x.g||''});if(!x.s)x.s=2;c++}});
+    touch(mkey(nk));if(c){cur=nk}}
+  else if(a==='gf')gf=v;
+  else if(a==='jf')jf=v;
+  else if(a==='more')jn+=30;
+  else if(a==='addGoal'){const g={id:uid(),t:'',cat:'Ish',due:'',steps:[],done:false,c:TODAY};db.goals.push(g);gf='faol';touch('goals');render();document.getElementById('gt'+g.id)?.focus();return}
+  else if(a==='addStep'){const g=goal(v);g.steps.push({t:'',s:0});touch('goals');render();document.getElementById('gs'+g.id+(g.steps.length-1))?.focus();return}
+  else if(a==='gstep'){const[id,i]=v.split('.');const s=goal(id).steps[i];s.s=cyc(s.s);key='goals'}
+  else if(a==='delStep'){const[id,i]=v.split('.');goal(id).steps.splice(+i,1);key='goals'}
+  else if(a==='gdone'){const g=goal(v);g.done=!g.done;g.fin=g.done?TODAY:'';key='goals'}
+  else if(a==='delGoal'){if(sure===v){db.goals=db.goals.filter(g=>g.id!==v);key='goals'}else{sure=v;keep=true}}
+  else if(a==='addHabit'){const h={id:uid(),n:'Yangi odat'};db.habits.push(h);touch('cfg');render();const i=document.getElementById('hn'+h.id);i?.focus();i?.select();return}
+  else if(a==='delHabit'){if(sure===v){db.habits=db.habits.filter(h=>h.id!==v);key='cfg'}else{sure=v;keep=true}}
+  else if(a==='addR'){db[v].push('Yangi qadam');touch('cfg');render();const i=document.getElementById(v+(db[v].length-1));i?.focus();i?.select();return}
+  else if(a==='delR'){const[w,i]=v.split('.');if(sure===w+i){db[w].splice(+i,1);key='cfg'}else{sure=w+i;keep=true}}
+  else if(a==='export'){const t=document.getElementById('io'),m=document.getElementById('iomsg');t.hidden=false;t.value=JSON.stringify(db);t.select();
+    try{navigator.clipboard.writeText(t.value).then(()=>m.textContent='Nusxalandi. Telegram "Saved Messages"ga yuborib qo\'ying.',()=>m.textContent='Matnni belgilab nusxalang.')}catch(_){m.textContent='Matnni belgilab nusxalang.'}return}
+  else if(a==='import'){const t=document.getElementById('io'),m=document.getElementById('iomsg');
+    if(t.hidden||!t.value.trim()){t.hidden=false;t.value='';t.focus();m.textContent='Zaxira matnini qo\'ying va yana "Tiklash"ni bosing.';return}
+    try{const n=JSON.parse(t.value);if(!n.days||!n.habits)throw 0;db=Object.assign(defaults(),n);touch('cfg');touch('goals');new Set(Object.keys(db.days).map(mkey)).forEach(touch);m.textContent=''}catch(_){m.textContent='Matn noto\'g\'ri. Butun zaxira matnini qo\'ying.';return}}
+  if(!keep)sure='';
+  if(key)touch(key);
+  render()});
+
+document.addEventListener('input',e=>{
+  const f=e.target.dataset.f;if(!f)return;const val=e.target.value,parts=f.split('.'),[p,q]=parts;
+  if(p==='jq'){jq=val;const L=document.getElementById('jlist');const tmp=document.createElement('div');tmp.innerHTML=vJurnal();L.replaceWith(tmp.querySelector('#jlist'));return}
+  if(['intent','well','better'].includes(p)){day()[p]=val;touch(mkey(cur))}
+  else if(p==='top'||p==='tasks'){const x=day()[p][q];if(parts[2]==='g'){x.g=val;e.target.parentElement.classList.toggle('on',!!val)}else x.t=val;touch(mkey(cur))}
+  else if(p==='grat'){day().grat[q]=val;touch(mkey(cur))}
+  else if(p==='g'){const g=goal(q);if(g){g[parts[2]]=val;touch('goals')}}
+  else if(p==='gs'){const g=goal(q);if(g){g.steps[parts[2]].t=val;touch('goals')}}
+  else if(p==='hn'){const h=db.habits.find(h=>h.id===q);if(h){h.n=val;touch('cfg')}}
+  else if(p==='morning'||p==='evening'){db[p][q]=val;touch('cfg')}
+  else if(p==='ik'){db.ik[q]=val;touch('cfg');const sv=document.querySelector('.venn');if(sv)sv.outerHTML=venn();const n=document.getElementById('ikn');if(n)n.textContent=IK.filter(x=>(db.ik[x[0]]||'').trim()).length}
+  if(tab==='bugun'&&(p==='top'||p==='tasks'))head()});
+document.addEventListener('change',e=>{const f=e.target.dataset.f;if(f&&(f.endsWith('.due')||f.endsWith('.cat')))render()});
+
+window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS.includes(h)&&h!==tab){tab=h;render()}});
+render();
+}
+</script>
+
+</body>
+</html>
